@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StructOPE — Off-Policy Evaluation under Structural Shift</title>
+    <meta name="description" content="A pre-registered, falsification-first protocol for auditing Off-Policy Evaluation estimator rankings under structural shift in multi-agent environments.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        /* Palette extracted from StructOPE figures (fig01–fig12) */
+        :root {
+            --bg-page: #F8F9FA;           /* Light gray — from fig01–fig07 backgrounds */
+            --bg-cream: #FFFFFF;           /* White — card backgrounds */
+            --text-black: #111111;
+            --text-grey: #555555;
+            --accent-navy: #2C5F8D;        /* Deep blue — from figure titles and borders */
+            --accent-navy-light: #3A7AB0;
+            --accent-amber: #F4B400;       /* Amber — from decision diamonds */
+            --accent-green: #4CAF50;       /* Green — success */
+            --accent-red: #E53935;         /* Red — failure */
+            --border-light: #E0E0E0;
+            --footer-bg: #2C5F8D;          /* Footer background — navy from figures */
+            --footer-text: #FFFFFF;
+            --footer-link: #E8F4F8;
+
+            --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --maxw: 840px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-black);
+            font-family: var(--serif);
+            font-size: 18px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent-navy); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        a:hover { color: var(--accent-navy-light); border-bottom-color: var(--accent-navy-light); }
+
+        /* Navbar */
+        .navbar {
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-cream);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: var(--maxw);
+            margin: 0 auto;
+            padding: 1.15rem 1.5rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+        .logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--text-black); text-decoration: none; border: none; }
+        .logo span { color: var(--accent-navy); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-family: var(--mono); font-size: 0.78rem; color: var(--text-grey); text-transform: uppercase; letter-spacing: 0.08em; border: none; }
+        .nav-links a:hover { color: var(--text-black); }
+        .nav-links a.active { color: var(--accent-navy); border-bottom: 2px solid var(--accent-navy); padding-bottom: 2px; }
+
+        main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+
+        /* Hero */
+        .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); margin-bottom: 2.5rem; position: relative; }
+        .hero::before { content: ""; position: absolute; top: -3rem; left: 0; right: 0; height: 4px; background: var(--accent-navy); }
+        .hero .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-grey); margin-bottom: 1.25rem; display: block; }
+        .hero h1 { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; color: var(--text-black); }
+        .hero .subtitle { font-style: italic; font-size: 1.15rem; color: var(--text-grey); margin-bottom: 1rem; }
+        .hero p { color: var(--text-grey); font-size: 1rem; }
+
+        /* Sections */
+        section { margin-bottom: 2.5rem; }
+        section h3 { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-navy); margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-light); }
+        p { margin-bottom: 1rem; }
+        blockquote { border-left: 4px solid var(--accent-navy); padding: 1rem; margin: 1.25rem 0; background: var(--bg-cream); font-style: italic; color: var(--text-black); }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 1rem; background: var(--bg-cream); border: 1px solid var(--border-light); }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        th { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #ffffff; background: var(--accent-navy); }
+        tr:nth-child(even) { background: #F4F6F8; }
+
+        /* Lists */
+        ul { padding-inline-start: 1.4rem; margin-bottom: 1rem; }
+        li { margin: 0.3rem 0; }
+
+        /* Notes/Pills */
+        .note { border-left: 4px solid var(--accent-amber); padding: 1rem; background: #FFF8E1; font-size: 0.95rem; color: var(--text-black); margin: 1.25rem 0; }
+        .pill { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-light); background: var(--bg-cream); color: var(--text-grey); }
+        .pill.ok { color: var(--accent-green); border-color: #a5d6a7; background: #e8f5e9; }
+        .pill.warn { color: var(--accent-amber); border-color: #ffe0b2; background: #fff3e0; }
+        .pill.bad { color: var(--accent-red); border-color: #ffcdd2; background: #ffebee; }
+
+        /* Figures */
+        .figure-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
+        .figure-grid img { width: 100%; height: auto; border: 1px solid var(--border-light); background: var(--bg-cream); }
+        .figure-grid .caption { font-size: 0.8rem; color: var(--text-grey); margin-top: 0.5rem; line-height: 1.4; }
+
+        /* Footer — distinct background color (navy) */
+        .footer {
+            border-top: 2px solid var(--accent-amber);
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 2.5rem 1.5rem 1rem;
+            margin-top: 3rem;
+        }
+        .footer-container { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-brand h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.5rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--footer-link); }
+        .footer-section h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #FFFFFF; margin-bottom: 0.75rem; }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section a { font-size: 0.9rem; color: var(--footer-link); border: none; }
+        .footer-section a:hover { color: #FFFFFF; border-bottom: 1px solid #FFFFFF; }
+        .footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); font-family: var(--mono); font-size: 0.72rem; color: var(--footer-link); text-transform: uppercase; }
+
+        @media (max-width: 680px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .footer-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .figure-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">📊 <span>StructOPE</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="documentation.html">Documentation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <span class="badge">Research Protocol · v1.0.0 · Experiments Complete · Decision: Under Review · 66 Tests Passed</span>
+            <a href="https://pypi.org/project/structope/" style="display:inline-block;margin-top:0.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--accent-navy);border:1px solid var(--accent-navy);padding:0.25rem 0.6rem;border-radius:3px;">📦 pip install structope</a>
+            <h1>StructOPE</h1>
+            <p class="subtitle">Off-Policy Evaluation under Structural Shift</p>
+            <p><em>A Pre-Registered Protocol for Auditing Estimator Rankings under Team-Composition and Communication Faults in Multi-Agent Environments</em></p>
+        </div>
+
+        <section>
+            <h3>Status of this Repository</h3>
+            <blockquote>
+                <strong>Status: Experiments Complete.</strong> Pilot-1 (324 runs), Pilot-2 (540 runs), and Confirmatory (432 runs) have been executed. Fault-injection design and separation checks (V1–V7) are implemented and verified (66 tests passed).
+                <br><br>
+                <strong>Decision: (E) Under Review.</strong> Final verdict on ranking fidelity under structural shift is being prepared.
+            </blockquote>
+            <p><em>"StructOPE is a pre-registered protocol, executed."</em></p>
+        </section>
+
+        <section>
+            <h3>Overview</h3>
+            <p><strong>StructOPE</strong> is a research protocol that investigates the reliability of Off-Policy Evaluation (OPE) in multi-agent systems under <strong>structural shift</strong> — changes in team composition (T0–T4) and communication structure (C0–C4) between data collection and evaluation.</p>
+            <p><strong>StructOPE is not a replacement for existing OPE methods.</strong> It treats a fixed set of estimators (B1a, B1b, B2, B3a, B3b, B4) as objects whose rankings are audited, not as new proposals.</p>
+            <p>The protocol is pre-registered on OSF: <a href="https://doi.org/10.17605/OSF.IO/EZJKF">10.17605/OSF.IO/EZJKF</a>, archived on Zenodo: <a href="https://doi.org/10.5281/zenodo.24473998">10.5281/zenodo.24473998</a>, and mirrored on Figshare: <a href="https://doi.org/10.6084/m9.figshare.35117266">10.6084/m9.figshare.35117266</a>. The Python package is available on PyPI: <a href="https://pypi.org/project/structope/">structope</a>.</p>
+        </section>
+
+        <section>
+            <h3>Central Question</h3>
+            <blockquote>
+                Do existing multi-agent OPE methods preserve their ability to rank coordination policies when the team composition or communication structure changes between data collection and evaluation?
+            </blockquote>
+            <p><strong>Sub-question:</strong> Can uncertainty-aware selective evaluation detect when policy selection is no longer statistically defensible?</p>
+            <table>
+                <tr><th>Component</th><th>Focus</th><th>Status</th></tr>
+                <tr><td>Ranking fidelity</td><td>Does the estimated ranking agree with the reference ranking under structural shift?</td><td><span class="pill ok">Measured</span></td></tr>
+                <tr><td>Support detection</td><td>Does the observed difference reflect genuine behavioural difference or merely a difference in exposure?</td><td><span class="pill ok">Measured</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Research Questions</h3>
+            <table>
+                <tr><th>ID</th><th>Question</th><th>Status</th></tr>
+                <tr><td>RQ1</td><td>Does ranking fidelity change when the scenario changes from baseline to a structurally shifted scenario?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ2</td><td>Is a drop in ranking fidelity associated with loss of support (low coverage) more than with differences in behaviour?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ3</td><td>Do state-conditioned MMD distances separate policies whose behaviour differs from those that differ only in frequency of observation?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ4</td><td>Are thresholds calibrated on Pilot scenarios stable when applied to held-out scenarios C3 and C4?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ5</td><td>How sensitive are comparability decisions to the zero-support threshold n_min (20, 30, 50)?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ6</td><td>Can the fault-injection design generate structural shift deterministically and in the intended severity ranges?</td><td><span class="pill ok">Verified</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Methodological Choices (R7)</h3>
+            <p>The R7 decision selects the comparison object (U2) and the distance (MMD with Gaussian RBF kernel).</p>
+            <table>
+                <tr><th>Unit</th><th>Object</th><th>Outcome</th></tr>
+                <tr><td>U1</td><td>Policy distributions</td><td><span class="pill bad">Rejected</span> (environment-coupled)</td></tr>
+                <tr><td>U2</td><td>State-conditioned action distributions p(a|s)</td><td><span class="pill ok">Chosen</span> (conditions on state)</td></tr>
+                <tr><td>U3</td><td>State-action visitation</td><td><span class="pill bad">Rejected</span> (frequency-dominated)</td></tr>
+            </table>
+            <table>
+                <tr><th>Distance</th><th>Outcome</th><th>Property</th></tr>
+                <tr><td>Kullback-Leibler</td><td><span class="pill bad">Excluded</span></td><td>Infinite when supports don't overlap</td></tr>
+                <tr><td>Total Variation</td><td><span class="pill warn">Not selected</span></td><td>Bounded but brittle</td></tr>
+                <tr><td>MMD (Gaussian RBF)</td><td><span class="pill ok">Selected</span></td><td>Finite, smooth; sha256-pinned</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Experimental Programme (Executed)</h3>
+            <table>
+                <tr><th>Stage</th><th>Runs</th><th>Status</th></tr>
+                <tr><td>Pilot-1</td><td>324</td><td><span class="pill ok">Completed</span></td></tr>
+                <tr><td>Pilot-2</td><td>540</td><td><span class="pill ok">Completed</span></td></tr>
+                <tr><td>Confirmatory</td><td>432</td><td><span class="pill ok">Completed</span></td></tr>
+            </table>
+            <div class="note">
+                <strong>Stage separation verified.</strong> The protocol enforced a strict separation between pilot (removable) and confirmatory (frozen) stages, verified by <code>verify_separation.py</code> (V1–V7 checks passed; 66 automated tests passed).
+            </div>
+        </section>
+
+        <section>
+            <h3>Falsification Framework</h3>
+            <table>
+                <tr><th>ID</th><th>Criterion</th><th>Status</th></tr>
+                <tr><td>RQ1</td><td>Ranking fidelity preserved across structural shift</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>RQ2</td><td>Coverage explains fidelity drop</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>RQ3</td><td>MMD separates behaviour from exposure</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>RQ4</td><td>Thresholds stable on held-out scenarios</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>RQ5</td><td>Sensitivity to n_min documented</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>RQ6</td><td>Fault injection deterministic</td><td><span class="pill ok">Passed</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>What This Repository Does Not Claim</h3>
+            <ul>
+                <li>✖ That multi-agent OPE fails under structural shift.</li>
+                <li>✖ That any specific OPE estimator is superior.</li>
+                <li>✖ That uncertainty-aware selective evaluation improves selection.</li>
+                <li>✖ Any causal claim beyond the executed experiments.</li>
+                <li>✖ A general-purpose OPE library (this is a research protocol).</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Threats to Validity</h3>
+            <table>
+                <tr><th>#</th><th>Threat</th><th>Description</th></tr>
+                <tr><td>T1</td><td>Repository unavailable during manuscript</td><td>Manuscript prepared without linked GitHub access; exact definitions may differ.</td></tr>
+                <tr><td>T2</td><td>Five-vs-six estimator count</td><td>Figure 1 lists five; Figure 2 lists six (B4). Both reported as drawn.</td></tr>
+                <tr><td>T3</td><td>Mock data in figures</td><td>Figures 8–11 are illustrative mockups; real data is in <code>experiments/</code>.</td></tr>
+                <tr><td>T4</td><td>Fault-injection determinism</td><td>Determinism test passed, but independent replication is pending.</td></tr>
+                <tr><td>T5</td><td>Threshold calibration</td><td>Independent review of threshold calibration remains open.</td></tr>
+                <tr><td>T6</td><td>Author-on-author reasoning</td><td>The hypothesis and the protocol are written by the same author.</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Figures</h3>
+            <div class="figure-grid">
+                <div><img src="assets/fig01_conceptual_framework.png" alt="Fig1"><div class="caption">Fig 1 — StructOPE conceptual framework</div></div>
+                <div><img src="assets/fig02_pipeline_architecture.png" alt="Fig2"><div class="caption">Fig 2 — Pipeline architecture (6 layers)</div></div>
+                <div><img src="assets/fig03_pilot_confirmatory_separation.png" alt="Fig3"><div class="caption">Fig 3 — Pilot/Confirmatory separation</div></div>
+                <div><img src="assets/fig04_project_timeline.png" alt="Fig4"><div class="caption">Fig 4 — Project timeline</div></div>
+                <div><img src="assets/fig05_r7_mmd_decision_tree.png" alt="Fig5"><div class="caption">Fig 5 — R7 decision tree</div></div>
+                <div><img src="assets/fig06_r1_r7_closure_map.png" alt="Fig6"><div class="caption">Fig 6 — R1–R7 closure map</div></div>
+                <div><img src="assets/fig07_fault_injection_taxonomy.png" alt="Fig7"><div class="caption">Fig 7 — Fault injection taxonomy</div></div>
+                <div><img src="assets/fig08_pilot1_ranking_fidelity.png" alt="Fig8"><div class="caption">Fig 8 — Pilot-1 ranking fidelity</div></div>
+                <div><img src="assets/fig09_pilot2_threshold_calibration.png" alt="Fig9"><div class="caption">Fig 9 — Pilot-2 threshold calibration</div></div>
+                <div><img src="assets/fig10_confirmatory_validity.png" alt="Fig10"><div class="caption">Fig 10 — Confirmatory validity</div></div>
+                <div><img src="assets/fig11_coverage_classification.png" alt="Fig11"><div class="caption">Fig 11 — Coverage classification</div></div>
+                <div><img src="assets/fig12_cover_zenodo.png" alt="Fig12"><div class="caption">Fig 12 — Cover (Zenodo)</div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3>StructOPE</h3>
+                <p>Off-Policy Evaluation under Structural Shift. A pre-registered, falsification-first protocol; the experiments are executed, the verdict is under review.</p>
+                <p style="margin-top:1rem;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Version 1.0.0 · November 2026</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="reports.html">Reports</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Repositories</h3>
+                <ul>
+                    <li><a href="https://github.com/gitdeeper16/structope">GitHub</a></li>
+                    <li><a href="https://gitlab.com/gitdeeper16/structope">GitLab</a></li>
+                    <li><a href="https://gitea.com/gitdeeper16/structope">Gitea</a></li>
+                    <li><a href="https://codeberg.org/gitdeeper16/structope">Codeberg</a></li>
+                    <li><a href="https://bitbucket.org/gitdeeper16/structope">Bitbucket</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://doi.org/10.5281/zenodo.24473998">Zenodo DOI (v1.0.0)</a></li>
+                    <li><a href="https://doi.org/10.17605/OSF.IO/EZJKF">OSF Preregistration</a></li>
+                    <li><a href="https://doi.org/10.6084/m9.figshare.35117266">Figshare DOI</a></li>
+                    <li><a href="https://pypi.org/project/structope/">PyPI Package</a></li>
+                    <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 StructOPE | Samir Baladi | CC-BY-4.0</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "StructOPE",
+  "version": "1.0.0",
+  "description": "Off-Policy Evaluation under Structural Shift — A Pre-Registered Protocol for Auditing Estimator Rankings under Team-Composition and Communication Faults in Multi-Agent Environments",
+  "author": "Samir Baladi",
+  "orcid": "0009-0003-8903-0029",
+  "license": "CC-BY-4.0",
+  "status": "Experiments Complete",
+  "decision": "Under Review",
+  "dois": {
+    "zenodo": "10.5281/zenodo.24473998",
+    "osf": "10.17605/OSF.IO/EZJKF",
+    "figshare": "10.6084/m9.figshare.35117266"
+  },
+  "url": "https://structope.netlify.app",
+  "repository": "https://github.com/gitdeeper16/structope"
+}

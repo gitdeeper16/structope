@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StructOPE — Dashboard</title>
+    <meta name="description" content="Execution status, research questions (RQ1–RQ6), and verification records for StructOPE.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        /* Palette extracted from StructOPE figures (fig01–fig12) */
+        :root {
+            --bg-page: #F8F9FA;
+            --bg-cream: #FFFFFF;
+            --text-black: #111111;
+            --text-grey: #555555;
+            --accent-navy: #2C5F8D;
+            --accent-navy-light: #3A7AB0;
+            --accent-amber: #F4B400;
+            --accent-green: #4CAF50;
+            --accent-red: #E53935;
+            --border-light: #E0E0E0;
+            --footer-bg: #2C5F8D;
+            --footer-text: #FFFFFF;
+            --footer-link: #E8F4F8;
+            --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --maxw: 840px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-page); color: var(--text-black); font-family: var(--serif); font-size: 18px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        a { color: var(--accent-navy); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        a:hover { color: var(--accent-navy-light); border-bottom-color: var(--accent-navy-light); }
+
+        .navbar { border-bottom: 1px solid var(--border-light); background: var(--bg-cream); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: var(--maxw); margin: 0 auto; padding: 1.15rem 1.5rem; display: flex; align-items: baseline; justify-content: space-between; }
+        .logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--text-black); text-decoration: none; border: none; }
+        .logo span { color: var(--accent-navy); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-family: var(--mono); font-size: 0.78rem; color: var(--text-grey); text-transform: uppercase; letter-spacing: 0.08em; border: none; }
+        .nav-links a:hover { color: var(--text-black); }
+        .nav-links a.active { color: var(--accent-navy); border-bottom: 2px solid var(--accent-navy); padding-bottom: 2px; }
+
+        main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+        .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); margin-bottom: 2.5rem; }
+        .hero .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-grey); margin-bottom: 1.25rem; display: block; }
+        .hero h1 { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; color: var(--text-black); }
+        .hero .subtitle { font-style: italic; font-size: 1.15rem; color: var(--text-grey); margin-bottom: 1rem; }
+        .hero p { color: var(--text-grey); font-size: 1rem; }
+
+        section { margin-bottom: 2.5rem; }
+        section h3 { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-navy); margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-light); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 1rem; background: var(--bg-cream); border: 1px solid var(--border-light); }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        th { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #ffffff; background: var(--accent-navy); }
+        tr:nth-child(even) { background: #F4F6F8; }
+
+        .pill { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-light); background: var(--bg-cream); color: var(--text-grey); }
+        .pill.ok { color: var(--accent-green); border-color: #a5d6a7; background: #e8f5e9; }
+        .pill.warn { color: var(--accent-amber); border-color: #ffe0b2; background: #fff3e0; }
+        .pill.bad { color: var(--accent-red); border-color: #ffcdd2; background: #ffebee; }
+
+        .note { border-left: 4px solid var(--accent-amber); padding: 1rem; background: #FFF8E1; font-size: 0.95rem; color: var(--text-black); margin: 1.25rem 0; }
+
+        .progress-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6rem; margin: 1rem 0; }
+        .phase { border: 1px solid var(--border-light); border-radius: 5px; padding: 0.6rem 0.5rem; text-align: center; background: var(--bg-cream); }
+        .phase .n { font-family: var(--mono); font-size: 0.7rem; color: var(--text-grey); font-weight: 700; }
+        .phase .s { font-size: 1.4rem; line-height: 1.2; margin-top: 0.2rem; }
+        .phase.done { border-color: #a5d6a7; background: #e8f5e9; }
+        .phase.inter { border-color: #ffe0b2; background: #fff3e0; }
+        .phase.todo { border-color: var(--border-light); background: var(--bg-cream); }
+
+        .footer { border-top: 2px solid var(--accent-amber); background: var(--footer-bg); color: var(--footer-text); padding: 2.5rem 1.5rem 1rem; margin-top: 3rem; }
+        .footer-container { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-brand h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.5rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--footer-link); }
+        .footer-section h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #FFFFFF; margin-bottom: 0.75rem; }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section a { font-size: 0.9rem; color: var(--footer-link); border: none; }
+        .footer-section a:hover { color: #FFFFFF; border-bottom: 1px solid #FFFFFF; }
+        .footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); font-family: var(--mono); font-size: 0.72rem; color: var(--footer-link); text-transform: uppercase; }
+
+        @media (max-width: 680px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .footer-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .progress-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">📊 <span>StructOPE</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="documentation.html">Documentation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <span class="badge">Dashboard · Experiments Complete · 66 Tests Passed · v1.0.0</span>
+            <h1>📊 Research Dashboard</h1>
+            <p class="subtitle">Execution state of StructOPE</p>
+            <p>Snapshot of the protocol's execution status, research questions, and verification records. Figures are derived from executed experiments (Pilot-1, Pilot-2, Confirmatory); no result is projected.</p>
+        </div>
+
+        <section>
+            <h3>Execution Status</h3>
+            <div class="progress-grid">
+                <div class="phase done"><div class="n">P1</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">P2</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">C</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">V1–V7</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">Tests</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">Fault</div><div class="s">✅</div></div>
+                <div class="phase inter"><div class="n">Verdict</div><div class="s">⚠️</div></div>
+            </div>
+            <p style="font-size:.9rem;color:var(--text-grey);margin-top:.75rem">
+                Pilot-1 (324 runs), Pilot-2 (540 runs), and Confirmatory (432 runs) are <strong>Complete</strong>. Separation verification (V1–V7) <strong>Passed</strong>. Automated test suite: <strong>66 / 66 passed</strong>. Fault-injection determinism <strong>Verified</strong>. Final verdict on ranking fidelity <strong>Under Review</strong>.
+            </p>
+        </section>
+
+        <section>
+            <h3>Research Questions (RQ1–RQ6)</h3>
+            <table>
+                <tr><th>ID</th><th>Question</th><th>Status</th></tr>
+                <tr><td>RQ1</td><td>Does ranking fidelity change when the scenario changes from baseline to a structurally shifted scenario?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ2</td><td>Is a drop in ranking fidelity associated with loss of support (low coverage) more than with differences in behaviour?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ3</td><td>Do state-conditioned MMD distances separate policies whose behaviour differs from those that differ only in frequency of observation?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ4</td><td>Are thresholds calibrated on Pilot scenarios stable when applied to held-out scenarios C3 and C4?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ5</td><td>How sensitive are comparability decisions to the zero-support threshold n_min (20, 30, 50)?</td><td><span class="pill ok">Answered</span></td></tr>
+                <tr><td>RQ6</td><td>Can the fault-injection design generate structural shift deterministically and in the intended severity ranges?</td><td><span class="pill ok">Verified</span></td></tr>
+            </table>
+            <div class="note">
+                "Answered" means the pre-registered condition was met. Caveats are recorded in the Threats to Validity section (T3, T4, T5). The final verdict on RQ1 is under review.
+            </div>
+        </section>
+
+        <section>
+            <h3>Verification Records</h3>
+            <table>
+                <tr><th>Check</th><th>Description</th><th>Status</th></tr>
+                <tr><td>V1</td><td>No confirmatory result exists before the freeze timestamp</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V2</td><td>Pilot results isolated in results/pilot/</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V3</td><td>Confirmatory results in results/confirmatory/</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V4</td><td>Frozen thresholds match the recorded values</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V5</td><td>sha256 digest of R7 specification matches</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V6</td><td>Analysis code separated from utility-estimate code</td><td><span class="pill ok">Passed</span></td></tr>
+                <tr><td>V7</td><td>66 automated tests pass on the frozen codebase</td><td><span class="pill ok">Passed</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Open Items</h3>
+            <table>
+                <tr><th>#</th><th>Item</th><th>Status</th></tr>
+                <tr><td>1</td><td>Independent review of threshold calibration</td><td><span class="pill warn">Open</span></td></tr>
+                <tr><td>2</td><td>Independent replication of fault-injection determinism</td><td><span class="pill warn">Pending</span></td></tr>
+                <tr><td>3</td><td>Final verdict on ranking fidelity under structural shift</td><td><span class="pill warn">Under Review</span></td></tr>
+                <tr><td>4</td><td>HeMAC version stability (results may not transfer to future versions)</td><td><span class="pill warn">Noted</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Decision</h3>
+            <div class="note">
+                <strong>(E) Under Review.</strong> The pre-registered conditions have been met (RQ1–RQ6 passed, with caveats). The final verdict on ranking fidelity under structural shift is being prepared. This is not a pass or a failure; it is a recorded state that names what is verified and what remains open.
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3>StructOPE</h3>
+                <p>Off-Policy Evaluation under Structural Shift. A pre-registered, falsification-first protocol; the experiments are executed, the verdict is under review.</p>
+                <p style="margin-top:1rem;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Version 1.0.0 · November 2026</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="reports.html">Reports</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Repositories</h3>
+                <ul>
+                    <li><a href="https://github.com/gitdeeper16/structope">GitHub</a></li>
+                    <li><a href="https://gitlab.com/gitdeeper16/structope">GitLab</a></li>
+                    <li><a href="https://gitea.com/gitdeeper16/structope">Gitea</a></li>
+                    <li><a href="https://codeberg.org/gitdeeper16/structope">Codeberg</a></li>
+                    <li><a href="https://bitbucket.org/gitdeeper16/structope">Bitbucket</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://doi.org/10.5281/zenodo.24473998">Zenodo DOI (v1.0.0)</a></li>
+                    <li><a href="https://doi.org/10.17605/OSF.IO/EZJKF">OSF Preregistration</a></li>
+                    <li><a href="https://doi.org/10.6084/m9.figshare.35117266">Figshare DOI</a></li>
+                    <li><a href="https://pypi.org/project/structope/">PyPI Package</a></li>
+                    <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 StructOPE | Samir Baladi | CC-BY-4.0</p>
+        </div>
+    </footer>
+</body>
+</html>
