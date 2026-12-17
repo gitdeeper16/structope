@@ -16,13 +16,13 @@
 [![License: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--8903--0029-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0009-0003-8903-0029)
 
-[Website](https://structope.netlify.app) ·
-[Paper (PDF)](docs/paper/StructOPE_Research_Paper_v1.0.0.pdf) ·
+[Website (primary)](https://gitdeeper16.github.io/structope/) · [Website (backup)](https://structope.netlify.app/) ·
+[Paper (PDF)](manuscript/paper/StructOPE_Research_Paper_v1.0.0.pdf) ·
 [Zenodo](https://doi.org/10.5281/zenodo.24473998) ·
 [OSF](https://doi.org/10.17605/OSF.IO/EZJKF) ·
 [Figshare](https://doi.org/10.6084/m9.figshare.35117266) ·
 [PyPI](https://pypi.org/project/structope/) ·
-[Figures](docs/figures/)
+[Figures](manuscript/figures/)
 
 </div>
 
@@ -71,7 +71,7 @@ The protocol fixes four things in advance:
 > **StructOPE does not propose a new OPE method.** It treats a fixed set of existing estimators (B1a, B1b, B2, B3a, B3b, B4) as objects whose *rankings* are audited.
 
 <p align="center">
-  <img src="docs/figures/fig01_conceptual_framework.png" alt="StructOPE conceptual framework" width="88%">
+  <img src="manuscript/figures/fig01_conceptual_framework.png" alt="StructOPE conceptual framework" width="88%">
   <br>
   <sub><b>Figure 1.</b> Conceptual framework. The diagram is a plan of analysis; executed results are in the paper.</sub>
 </p>
@@ -145,7 +145,7 @@ The R7 decision fixes the comparison object and the distance.
 | **MMD (Gaussian RBF)** | ✅ **Selected** | Finite and smooth; bandwidth by median heuristic; sha256-pinned |
 
 <p align="center">
-  <img src="docs/figures/fig05_r7_mmd_decision_tree.png" alt="R7 decision tree" width="88%">
+  <img src="manuscript/figures/fig05_r7_mmd_decision_tree.png" alt="R7 decision tree" width="88%">
   <br>
   <sub><b>Figure 5.</b> R7 decision tree: unit of comparison, distance, bandwidth and the sha256 pin.</sub>
 </p>
@@ -185,7 +185,7 @@ The R7 decision fixes the comparison object and the distance.
 The pilot stage (removable) and the confirmatory stage (frozen) are strictly separated. The freeze (Item 1.3 plus sha256) is enforced and checked by `verify_separation.py` (V1–V7).
 
 <p align="center">
-  <img src="docs/figures/fig03_pilot_confirmatory_separation.png" alt="Pilot/confirmatory separation" width="88%">
+  <img src="manuscript/figures/fig03_pilot_confirmatory_separation.png" alt="Pilot/confirmatory separation" width="88%">
   <br>
   <sub><b>Figure 3.</b> Pilot/confirmatory separation mechanism.</sub>
 </p>
@@ -196,25 +196,25 @@ The pilot stage (removable) and the confirmatory stage (frozen) are strictly sep
 > Figures 8–11 below are **illustrative mockups**; the real data is in [`experiments/`](experiments/). See threat [T3](#threats-to-validity).
 
 <p align="center">
-  <img src="docs/figures/fig08_pilot1_ranking_fidelity.png" alt="Pilot-1 ranking fidelity" width="88%">
+  <img src="manuscript/figures/fig08_pilot1_ranking_fidelity.png" alt="Pilot-1 ranking fidelity" width="88%">
   <br>
   <sub><b>Figure 8.</b> Pilot-1 ranking fidelity: true vs. OPE-estimated utility, per scenario.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig09_pilot2_threshold_calibration.png" alt="Pilot-2 threshold calibration" width="88%">
+  <img src="manuscript/figures/fig09_pilot2_threshold_calibration.png" alt="Pilot-2 threshold calibration" width="88%">
   <br>
   <sub><b>Figure 9.</b> Pilot-2 threshold calibration: ε vs. Spearman ρ, with τ<sub>min</sub> = 0.70 and ε* ≈ 1.95.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig10_confirmatory_validity.png" alt="Confirmatory validity" width="88%">
+  <img src="manuscript/figures/fig10_confirmatory_validity.png" alt="Confirmatory validity" width="88%">
   <br>
   <sub><b>Figure 10.</b> Confirmatory validity across estimators and metrics.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig11_coverage_classification.png" alt="Coverage classification" width="88%">
+  <img src="manuscript/figures/fig11_coverage_classification.png" alt="Coverage classification" width="88%">
   <br>
   <sub><b>Figure 11.</b> Coverage classification via MMD: confusion matrix and distribution separation.</sub>
 </p>
@@ -224,7 +224,7 @@ The pilot stage (removable) and the confirmatory stage (frozen) are strictly sep
 8 fault types × 3 severity ranges × timing (before / during / between), implemented and tested.
 
 <p align="center">
-  <img src="docs/figures/fig07_fault_injection_taxonomy.png" alt="Fault injection taxonomy" width="88%">
+  <img src="manuscript/figures/fig07_fault_injection_taxonomy.png" alt="Fault injection taxonomy" width="88%">
   <br>
   <sub><b>Figure 7.</b> Fault-injection taxonomy. The determinism test passed.</sub>
 </p>
@@ -313,11 +313,17 @@ StructOPE/
 ├── manifest.json
 ├── OSF_REGISTRATION.md
 ├── verify_separation.py
-├── docs/
+├── manuscript/
 │   ├── paper/StructOPE_Research_Paper_v1.0.0.pdf
 │   ├── figures/            # fig01 … fig12
 │   ├── decisions.md
 │   └── SELF_REVIEW.md
+├── docs/                   ← GitHub Pages (public site)
+│   ├── index.html
+│   ├── reports.html
+│   ├── dashboard.html
+│   ├── documentation.html
+│   └── assets/
 ├── preregistration/
 │   ├── r7_mmd_spec.md
 │   ├── pilot_scope.md
@@ -449,7 +455,8 @@ Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 |---|---|
 | Email | gitdeeper@gmail.com |
 | ORCID | [0009-0003-8903-0029](https://orcid.org/0009-0003-8903-0029) |
-| Website | [structope.netlify.app](https://structope.netlify.app) |
+| Website (primary) | [gitdeeper16.github.io/structope](https://gitdeeper16.github.io/structope/) |
+| Website (backup) | [structope.netlify.app](https://structope.netlify.app/) |
 | Mirrors | [GitHub](https://github.com/gitdeeper16/structope) · [GitLab](https://gitlab.com/gitdeeper16/structope) · [Gitea](https://gitea.com/gitdeeper16/structope) · [Codeberg](https://codeberg.org/gitdeeper16/structope) · [Bitbucket](https://bitbucket.org/gitdeeper16/structope) |
 
 ## License
