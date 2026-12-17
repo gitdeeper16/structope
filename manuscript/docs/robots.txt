@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://structope.netlify.app/sitemap.xml
